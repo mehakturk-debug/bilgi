@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Meta Quest 3S Bilgi Yarışması</title>
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <script src="https://unpkg.com/aframe-environment-component@1.3.2/dist/aframe-environment-component.min.js"></script>
+</head>
+<body>
+
+    <a-scene cursor="rayOrigin: mouse" raycaster="objects: .clickable">
+        
+        <a-entity environment="preset: neon; skyType: gradient; lighting: point"></a-entity>
+
+        <a-entity id="rig">
+            <a-camera position="0 1.6 0"></a-camera>
+            <a-entity laser-controls="hand: right"></a-entity>
+        </a-scene>
+
+    <script>
+        // Sizin Google Sheets CSV Linkiniz
+        const sheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQo4_BHQbpHceEVfPmMXBvPsd4XFi5_Frjy6Sd3PExUfv9eVa0IlBTtQtD8sQWr7scXYytevbaZ9J3b/pub?gid=0&single=true&output=csv";
+        
+        let questionPool = [];
+        let currentPlayer = { name: "", avatar: "", score: 0 };
+
+        // 1. Veri Çekme Katmanı (Unity'deki Coroutine yerine JS Fetch)
+        async function fetchQuestions() {
+            try {
+                const response = await fetch(sheetURL);
+                const data = await response.text();
+                parseCSV(data);
+            } catch (error) {
+                console.error("Veri çekme hatası:", error);
+            }
+        }
+
+        function parseCSV(csvText) {
+            const lines = csvText.split("\n");
+            // Başlığı atlayıp satırları dönüyoruz
+            for(let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split(",");
+                if(cols.length >= 7) {
+                    questionPool.push({
+                        id: cols[0],
+                        question: cols[1],
+                        options: [cols[2], cols[3], cols[4], cols[5]],
+                        correct: cols[6].trim().toUpperCase(),
+                        duration: parseInt(cols[7]) || 15
+                    });
+                }
+            }
+            console.log("Sorular yüklendi:", questionPool);
+            // İlk ekranı (Giriş ekranı) burada tetikleyebiliriz
+        }
+
+        // Sayfa açıldığında veriyi çek
+        window.onload = fetchQuestions;
+    </script>
+</body>
+</html>
